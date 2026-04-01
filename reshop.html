@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReShop — Gestione Reselling</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f1;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: #e2ddd8;
+  --border2: #cdc8c1;
+  --text: #1a1917;
+  --text2: #6b6560;
+  --text3: #9c9590;
+  --accent: #2563eb;
+  --accent-bg: #eff4ff;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --purple: #7c3aed;
+  --purple-bg: #f5f3ff;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; position: fixed; top: 0; left: 0; height: 100vh; z-index: 10; }
+.main { margin-left: 220px; flex: 1; padding: 32px; max-width: 1100px; }
+.brand { font-size: 18px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 24px; padding: 0 8px; display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 14px; color: var(--text2); cursor: pointer; border: none; background: none; width: 100%; text-align: left; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-sep { height: 1px; background: var(--border); margin: 8px 0; }
+.page-header { margin-bottom: 28px; }
+.page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+.page-sub { color: var(--text2); font-size: 14px; margin-top: 4px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.metric { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.metric-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.metric-value { font-size: 26px; font-weight: 600; font-family: 'DM Mono', monospace; letter-spacing: -1px; }
+.metric-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.up { color: var(--green); } .down { color: var(--red); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 500; color: var(--text2); display: flex; align-items: center; justify-content: space-between; }
+.card-body { padding: 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { padding: 10px 16px; text-align: left; font-weight: 500; font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; }
+.b-vinted { background: var(--purple-bg); color: var(--purple); }
+.b-ebay { background: var(--amber-bg); color: var(--amber); }
+.b-subito { background: var(--green-bg); color: var(--green); }
+.b-depop { background: #fff0f0; color: #c0392b; }
+.b-attivo { background: var(--accent-bg); color: var(--accent); }
+.b-venduto { background: var(--green-bg); color: var(--green); }
+.b-bozza { background: var(--surface2); color: var(--text2); }
+.b-spedire { background: var(--amber-bg); color: var(--amber); }
+.b-spedito { background: var(--purple-bg); color: var(--purple); }
+.b-consegnato { background: var(--green-bg); color: var(--green); }
+.btn { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface); color: var(--text); cursor: pointer; transition: all .15s; }
+.btn:hover { background: var(--surface2); }
+.btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-danger { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-edit { background: var(--accent-bg); color: var(--accent); border-color: #bfdbfe; }
+.btn-edit:hover { background: #dbeafe; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); transition: border .15s; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+textarea { resize: vertical; min-height: 70px; }
+.toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.toolbar input { flex: 1; min-width: 180px; }
+.toolbar select { width: auto; }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+.modal-bg.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,0.15); width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+.modal-head { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text3); line-height: 1; padding: 0; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 20px 24px; }
+.modal-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+.bars { display: flex; flex-direction: column; gap: 12px; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-name { font-size: 13px; color: var(--text2); width: 60px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 10px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 5px; transition: width .4s ease; }
+.bar-amount { font-size: 13px; font-weight: 500; width: 60px; text-align: right; flex-shrink: 0; font-family: 'DM Mono', monospace; }
+.section { display: none; } .section.active { display: block; }
+.empty { text-align: center; padding: 40px; color: var(--text3); font-size: 14px; }
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+.profit-pos { color: var(--green); font-family: 'DM Mono', monospace; }
+.profit-neg { color: var(--red); font-family: 'DM Mono', monospace; }
+.mono { font-family: 'DM Mono', monospace; }
+.sidebar-bottom { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3); padding-left: 8px; }
+.action-btns { display: flex; gap: 6px; }
+@media (max-width: 768px) {
+  .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; padding: 12px; flex-wrap: wrap; gap: 4px; }
+  .brand { margin-bottom: 0; margin-right: auto; }
+  .nav-sep { display: none; }
+  .main { margin-left: 0; padding: 20px; }
+  .app { flex-direction: column; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .sidebar-bottom { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<nav class="sidebar">
+  <div class="brand"><span class="brand-dot"></span>ReShop</div>
+  <button class="nav-item active" onclick="showTab('dashboard',this)"><span class="nav-icon">◼</span> Dashboard</button>
+  <button class="nav-item" onclick="showTab('inventario',this)"><span class="nav-icon">▤</span> Inventario</button>
+  <button class="nav-item" onclick="showTab('ordini',this)"><span class="nav-icon">◎</span> Ordini</button>
+  <button class="nav-item" onclick="showTab('finanze',this)"><span class="nav-icon">◈</span> Finanze</button>
+  <div class="nav-sep"></div>
+  <button class="nav-item" onclick="exportData()"><span class="nav-icon">↓</span> Esporta dati</button>
+  <div class="sidebar-bottom">ReShop v1.1<br>Dati salvati localmente</div>
+</nav>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="section active">
+  <div class="page-header">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="dash-date"></div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Ricavi totali</div><div class="metric-value mono" id="m-ricavi">€0</div><div class="metric-sub">da tutti gli ordini</div></div>
+    <div class="metric"><div class="metric-label">Profitto netto</div><div class="metric-value" id="m-profitto">€0</div><div class="metric-sub" id="m-margine-sub">margine 0%</div></div>
+    <div class="metric"><div class="metric-label">Articoli attivi</div><div class="metric-value mono" id="m-attivi">0</div><div class="metric-sub">in vendita ora</div></div>
+    <div class="metric"><div class="metric-label">Pezzi venduti</div><div class="metric-value mono" id="m-venduti">0</div><div class="metric-sub">totale storico</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">Vendite per piattaforma</div>
+      <div class="card-body"><div class="bars" id="plat-bars"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Da spedire <span id="badge-spedire" class="badge b-spedire" style="display:none"></span></div>
+      <div class="card-body" style="padding:0"><div id="da-spedire"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Ultime vendite</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Articolo</th><th>Piattaforma</th><th>Ricavo</th><th>Profitto</th></tr></thead>
+        <tbody id="recent-sales"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTARIO -->
+<div id="tab-inventario" class="section">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div><div class="page-title">Inventario</div><div class="page-sub">Tutti i tuoi articoli</div></div>
+    <button class="btn btn-primary" onclick="openAddItem()">+ Aggiungi articolo</button>
+  </div>
+  <div class="toolbar">
+    <input type="text" placeholder="Cerca per nome..." id="inv-q" oninput="renderInv()">
+    <select id="inv-pf" onchange="renderInv()">
+      <option value="">Tutte le piattaforme</option>
+      <option>Vinted</option><option>eBay</option><option>Subito</option><option>Depop</option>
+    </select>
+    <select id="inv-st" onchange="renderInv()">
+      <option value="">Tutti gli stati</option>
+      <option>Attivo</option><option>Venduto</option><option>Bozza</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Articolo</th><th>Categoria</th><th>Costo</th><th>Prezzo</th><th>Margine</th><th>Piattaforma</th><th>Stato</th><th>Azioni</th></tr></thead>
+        <tbody id="inv-table"></tbody>
+      </table>
+    </div>
+    <div id="inv-empty" class="empty" style="display:none"><div class="empty-icon">📦</div>Nessun articolo trovato. Aggiungine uno!</div>
+  </div>
+</div>
+
+<!-- ORDINI -->
+<div id="tab-ordini" class="section">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div><div class="page-title">Ordini</div><div class="page-sub">Storico vendite e spedizioni</div></div>
+    <button class="btn btn-primary" onclick="openOrderModal()">+ Registra vendita</button>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Articolo</th><th>Compratore</th><th>Piattaforma</th><th>Importo</th><th>Stato</th><th>Azioni</th></tr></thead>
+        <tbody id="ord-table"></tbody>
+      </table>
+    </div>
+    <div id="ord-empty" class="empty" style="display:none"><div class="empty-icon">🛍️</div>Nessun ordine ancora.</div>
+  </div>
+</div>
+
+<!-- FINANZE -->
+<div id="tab-finanze" class="section">
+  <div class="page-header"><div class="page-title">Finanze</div><div class="page-sub">Riepilogo economico completo</div></div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Ricavi</div><div class="metric-value mono up" id="f-ricavi">€0</div></div>
+    <div class="metric"><div class="metric-label">Costo merce</div><div class="metric-value mono" id="f-costi">€0</div></div>
+    <div class="metric"><div class="metric-label">Altre spese</div><div class="metric-value mono" id="f-spese">€0</div></div>
+    <div class="metric"><div class="metric-label">Profitto netto</div><div class="metric-value" id="f-netto">€0</div><div class="metric-sub" id="f-margine">margine 0%</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">Aggiungi spesa</div>
+      <div class="card-body">
+        <div class="form-group"><label class="form-label">Descrizione</label><input type="text" id="sp-desc" placeholder="es. buste spedizione..."></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Importo (€)</label><input type="number" id="sp-amt" placeholder="0.00" min="0" step="0.01"></div>
+          <div class="form-group"><label class="form-label">Categoria</label>
+            <select id="sp-cat">
+              <option>Spedizione</option><option>Imballaggio</option><option>Acquisto merce</option><option>Commissioni piattaforma</option><option>Altro</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="addSpesa()">Aggiungi spesa</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Spese recenti</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Descrizione</th><th>Categoria</th><th>Importo</th><th></th></tr></thead>
+          <tbody id="spese-table"></tbody>
+        </table>
+        <div id="spese-empty" class="empty" style="display:none;padding:20px">Nessuna spesa registrata</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MODAL: Aggiungi / Modifica articolo -->
+<div class="modal-bg" id="m-item">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="m-item-title">Aggiungi articolo</span>
+      <button class="modal-close" onclick="closeModal('m-item')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ni-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nome articolo *</label>
+          <input type="text" id="ni-nome" placeholder="es. Nike Air Max 90 sz42">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoria</label>
+          <select id="ni-cat">
+            <option value="">— Seleziona —</option>
+            <option>Sneakers</option>
+            <option>Scarpe</option>
+            <option>T-shirt</option>
+            <option>Felpe / Hoodie</option>
+            <option>Giacche / Giubbotti</option>
+            <option>Pantaloni / Jeans</option>
+            <option>Abbigliamento sportivo</option>
+            <option>Accessori</option>
+            <option>Borse / Zaini</option>
+            <option>Cappelli / Berretti</option>
+            <option>Cinture</option>
+            <option>Orologi</option>
+            <option>Gioielli</option>
+            <option>Elettronica</option>
+            <option>Videogiochi</option>
+            <option>Libri</option>
+            <option>Altro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Costo acquisto (€)</label><input type="number" id="ni-costo" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">Prezzo vendita (€)</label><input type="number" id="ni-prezzo" placeholder="0.00" min="0" step="0.01"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Piattaforma</label>
+          <select id="ni-pf"><option>Vinted</option><option>eBay</option><option>Subito</option><option>Depop</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Stato</label>
+          <select id="ni-st"><option>Attivo</option><option>Bozza</option><option>Venduto</option></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note (condizioni, taglia, colore...)</label>
+        <textarea id="ni-note" placeholder="es. Taglia M, ottime condizioni"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('m-item')">Annulla</button>
+      <button class="btn btn-primary" id="m-item-btn" onclick="saveItem()">Aggiungi articolo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Registra ordine -->
+<div class="modal-bg" id="m-order">
+  <div class="modal">
+    <div class="modal-head">
+      <span>Registra vendita</span>
+      <button class="modal-close" onclick="closeModal('m-order')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Articolo venduto *</label><select id="no-item" style="width:100%"></select></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nome compratore</label><input type="text" id="no-buyer" placeholder="es. mario_rossi_99"></div>
+        <div class="form-group"><label class="form-label">Piattaforma</label>
+          <select id="no-pf"><option>Vinted</option><option>eBay</option><option>Subito</option><option>Depop</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Importo ricevuto (€)</label><input type="number" id="no-amt" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">Stato spedizione</label>
+          <select id="no-st"><option>Da spedire</option><option>Spedito</option><option>Consegnato</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('m-order')">Annulla</button>
+      <button class="btn btn-primary" onclick="addOrder()">Registra vendita</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEYS = {items:'rs-items', orders:'rs-orders', spese:'rs-spese'};
+let items  = loadData('items');
+let orders = loadData('orders');
+let spese  = loadData('spese');
+
+function loadData(k){ try{ return JSON.parse(localStorage.getItem(KEYS[k])||'[]'); }catch(e){return [];} }
+function save(){
+  try{ localStorage.setItem(KEYS.items,  JSON.stringify(items));  }catch(e){}
+  try{ localStorage.setItem(KEYS.orders, JSON.stringify(orders)); }catch(e){}
+  try{ localStorage.setItem(KEYS.spese,  JSON.stringify(spese));  }catch(e){}
+}
+
+const PLAT_CLASS = {Vinted:'b-vinted',eBay:'b-ebay',Subito:'b-subito',Depop:'b-depop'};
+const PLAT_COLOR = {Vinted:'#7c3aed',eBay:'#d97706',Subito:'#16a34a',Depop:'#c0392b'};
+const ST_CLASS   = {Attivo:'b-attivo',Venduto:'b-venduto',Bozza:'b-bozza','Da spedire':'b-spedire',Spedito:'b-spedito',Consegnato:'b-consegnato'};
+
+function badge(t,c){ return `<span class="badge ${c||''}">${t}</span>`; }
+function fmtEur(n){ return '€'+(n||0).toFixed(2); }
+function fmtDate(ts){ return new Date(ts).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'2-digit'}); }
+
+/* ---- Tabs ---- */
+function showTab(t,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(el) el.classList.add('active');
+  renderAll();
+}
+
+/* ---- Modals ---- */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+/* ---- Item: ADD ---- */
+function openAddItem(){
+  document.getElementById('ni-id').value='';
+  document.getElementById('ni-nome').value='';
+  document.getElementById('ni-cat').value='';
+  document.getElementById('ni-costo').value='';
+  document.getElementById('ni-prezzo').value='';
+  document.getElementById('ni-pf').value='Vinted';
+  document.getElementById('ni-st').value='Attivo';
+  document.getElementById('ni-note').value='';
+  document.getElementById('m-item-title').textContent='Aggiungi articolo';
+  document.getElementById('m-item-btn').textContent='Aggiungi articolo';
+  openModal('m-item');
+}
+
+/* ---- Item: EDIT ---- */
+function openEditItem(id){
+  const it=items.find(i=>i.id===id);
+  if(!it) return;
+  document.getElementById('ni-id').value=id;
+  document.getElementById('ni-nome').value=it.nome;
+  document.getElementById('ni-cat').value=(it.cat==='—'?'':it.cat)||'';
+  document.getElementById('ni-costo').value=it.costo;
+  document.getElementById('ni-prezzo').value=it.prezzo;
+  document.getElementById('ni-pf').value=it.pf;
+  document.getElementById('ni-st').value=it.status;
+  document.getElementById('ni-note').value=it.note||'';
+  document.getElementById('m-item-title').textContent='Modifica articolo';
+  document.getElementById('m-item-btn').textContent='Salva modifiche';
+  openModal('m-item');
+}
+
+/* ---- Item: SAVE (add or edit) ---- */
+function saveItem(){
+  const nome=document.getElementById('ni-nome').value.trim();
+  if(!nome){ alert("Inserisci il nome dell'articolo"); return; }
+  const existingId=document.getElementById('ni-id').value;
+  const data={
+    nome,
+    cat: document.getElementById('ni-cat').value||'—',
+    costo: parseFloat(document.getElementById('ni-costo').value)||0,
+    prezzo: parseFloat(document.getElementById('ni-prezzo').value)||0,
+    pf: document.getElementById('ni-pf').value,
+    status: document.getElementById('ni-st').value,
+    note: document.getElementById('ni-note').value.trim()
+  };
+  if(existingId){
+    const idx=items.findIndex(i=>i.id===parseInt(existingId));
+    if(idx!==-1) items[idx]={...items[idx],...data};
+  } else {
+    items.unshift({id:Date.now(),ts:Date.now(),...data});
+  }
+  save();
+  closeModal('m-item');
+  renderAll();
+}
+
+/* ---- Item: DELETE ---- */
+function deleteItem(id){
+  if(!confirm('Eliminare definitivamente questo articolo?')) return;
+  items=items.filter(i=>i.id!==id);
+  save(); renderAll();
+}
+
+/* ---- Order: OPEN ---- */
+function openOrderModal(){
+  const avail=items.filter(i=>i.status==='Attivo'||i.status==='Bozza');
+  const sel=document.getElementById('no-item');
+  sel.innerHTML=avail.length
+    ? avail.map(i=>`<option value="${i.id}">${i.nome} — ${i.pf}</option>`).join('')
+    : '<option value="">Nessun articolo disponibile</option>';
+  openModal('m-order');
+}
+
+/* ---- Order: ADD ---- */
+function addOrder(){
+  const sel=document.getElementById('no-item');
+  if(!sel.value){ alert('Seleziona un articolo'); return; }
+  const itemId=parseInt(sel.value);
+  const it=items.find(i=>i.id===itemId);
+  orders.unshift({
+    id:Date.now(), itemId,
+    itemNome:it?it.nome:'—',
+    itemCosto:it?it.costo:0,
+    buyer:document.getElementById('no-buyer').value.trim()||'—',
+    pf:document.getElementById('no-pf').value,
+    amount:parseFloat(document.getElementById('no-amt').value)||0,
+    status:document.getElementById('no-st').value,
+    ts:Date.now()
+  });
+  if(it) it.status='Venduto';
+  save();
+  closeModal('m-order');
+  document.getElementById('no-buyer').value='';
+  document.getElementById('no-amt').value='';
+  renderAll();
+}
+
+/* ---- Order: DELETE ---- */
+function deleteOrder(id){
+  if(!confirm('Eliminare questo ordine?')) return;
+  orders=orders.filter(o=>o.id!==id);
+  save(); renderAll();
+}
+
+/* ---- Spesa: ADD ---- */
+function addSpesa(){
+  const desc=document.getElementById('sp-desc').value.trim();
+  const amt=parseFloat(document.getElementById('sp-amt').value)||0;
+  if(!desc||!amt){ alert('Inserisci descrizione e importo'); return; }
+  spese.unshift({id:Date.now(),desc,amount:amt,cat:document.getElementById('sp-cat').value,ts:Date.now()});
+  save();
+  document.getElementById('sp-desc').value='';
+  document.getElementById('sp-amt').value='';
+  renderAll();
+}
+
+/* ---- Spesa: DELETE ---- */
+function deleteSpesa(id){
+  spese=spese.filter(s=>s.id!==id);
+  save(); renderAll();
+}
+
+/* ---- Render Dashboard ---- */
+function renderDash(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const totR=orders.reduce((s,o)=>s+o.amount,0);
+  const totC=items.reduce((s,i)=>s+i.costo,0);
+  const totS=spese.reduce((s,sp)=>s+sp.amount,0);
+  const netto=totR-totC-totS;
+  const marg=totR>0?Math.round(netto/totR*100):0;
+  document.getElementById('m-ricavi').textContent=fmtEur(totR);
+  document.getElementById('m-profitto').textContent=fmtEur(netto);
+  document.getElementById('m-profitto').className='metric-value mono '+(netto>=0?'up':'down');
+  document.getElementById('m-margine-sub').textContent='margine '+marg+'%';
+  document.getElementById('m-attivi').textContent=items.filter(i=>i.status==='Attivo').length;
+  document.getElementById('m-venduti').textContent=items.filter(i=>i.status==='Venduto').length;
+
+  const platT={};
+  ['Vinted','eBay','Subito','Depop'].forEach(p=>{ platT[p]=orders.filter(o=>o.pf===p).reduce((s,o)=>s+o.amount,0); });
+  const maxP=Math.max(...Object.values(platT),1);
+  document.getElementById('plat-bars').innerHTML=Object.entries(platT).map(([p,v])=>`
+    <div class="bar-row">
+      <span class="bar-name">${p}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/maxP*100)}%;background:${PLAT_COLOR[p]}"></div></div>
+      <span class="bar-amount">${fmtEur(v)}</span>
+    </div>`).join('');
+
+  const toShip=orders.filter(o=>o.status==='Da spedire');
+  const bs=document.getElementById('badge-spedire');
+  bs.style.display=toShip.length?'inline-flex':'none';
+  if(toShip.length) bs.textContent=toShip.length;
+  document.getElementById('da-spedire').innerHTML=!toShip.length
+    ? '<div class="empty" style="padding:20px"><div class="empty-icon">✅</div>Tutto spedito!</div>'
+    : toShip.map(o=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)">${badge(o.pf,PLAT_CLASS[o.pf]||'')}<span style="flex:1;font-size:13px;font-weight:500">${o.itemNome}</span><span style="font-size:12px;color:var(--text3)">${o.buyer}</span></div>`).join('');
+
+  const recents=orders.slice(0,6);
+  document.getElementById('recent-sales').innerHTML=!recents.length
+    ? '<tr><td colspan="5" class="empty">Nessuna vendita ancora</td></tr>'
+    : recents.map(o=>{const pr=o.amount-(o.itemCosto||0);return`<tr><td style="color:var(--text3)">${fmtDate(o.ts)}</td><td style="font-weight:500">${o.itemNome}</td><td>${badge(o.pf,PLAT_CLASS[o.pf]||'')}</td><td class="mono">${fmtEur(o.amount)}</td><td class="${pr>=0?'profit-pos':'profit-neg'}">${fmtEur(pr)}</td></tr>`;}).join('');
+}
+
+/* ---- Render Inventario ---- */
+function renderInv(){
+  const q=document.getElementById('inv-q').value.toLowerCase();
+  const pf=document.getElementById('inv-pf').value;
+  const st=document.getElementById('inv-st').value;
+  const filtered=items.filter(i=>(!q||i.nome.toLowerCase().includes(q)||(i.cat||'').toLowerCase().includes(q))&&(!pf||i.pf===pf)&&(!st||i.status===st));
+  const tb=document.getElementById('inv-table');
+  const em=document.getElementById('inv-empty');
+  if(!filtered.length){ tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML=filtered.map(i=>{
+    const m=i.costo>0?Math.round((i.prezzo-i.costo)/i.costo*100):null;
+    const mc=m!==null?(m>=0?'var(--green)':'var(--red)'):'var(--text3)';
+    return`<tr>
+      <td><div style="font-weight:500">${i.nome}</div>${i.note?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${i.note}</div>`:''}</td>
+      <td style="color:var(--text2)">${i.cat||'—'}</td>
+      <td class="mono">${fmtEur(i.costo)}</td>
+      <td class="mono">${fmtEur(i.prezzo)}</td>
+      <td style="color:${mc};font-weight:500;font-family:'DM Mono',monospace">${m!==null?m+'%':'—'}</td>
+      <td>${badge(i.pf,PLAT_CLASS[i.pf]||'')}</td>
+      <td>${badge(i.status,ST_CLASS[i.status]||'')}</td>
+      <td><div class="action-btns">
+        <button class="btn btn-sm btn-edit" onclick="openEditItem(${i.id})">✏ Modifica</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteItem(${i.id})">✕ Elimina</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---- Render Ordini ---- */
+function renderOrdini(){
+  const tb=document.getElementById('ord-table');
+  const em=document.getElementById('ord-empty');
+  if(!orders.length){ tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML=orders.map(o=>`<tr>
+    <td style="color:var(--text3)">${fmtDate(o.ts)}</td>
+    <td style="font-weight:500">${o.itemNome}</td>
+    <td style="color:var(--text2)">${o.buyer}</td>
+    <td>${badge(o.pf,PLAT_CLASS[o.pf]||'')}</td>
+    <td class="mono" style="font-weight:500">${fmtEur(o.amount)}</td>
+    <td>${badge(o.status,ST_CLASS[o.status]||'')}</td>
+    <td><button class="btn btn-sm btn-danger" onclick="deleteOrder(${o.id})">✕ Elimina</button></td>
+  </tr>`).join('');
+}
+
+/* ---- Render Finanze ---- */
+function renderFinanze(){
+  const totR=orders.reduce((s,o)=>s+o.amount,0);
+  const totC=items.reduce((s,i)=>s+i.costo,0);
+  const totS=spese.reduce((s,sp)=>s+sp.amount,0);
+  const netto=totR-totC-totS;
+  const marg=totR>0?Math.round(netto/totR*100):0;
+  document.getElementById('f-ricavi').textContent=fmtEur(totR);
+  document.getElementById('f-costi').textContent=fmtEur(totC);
+  document.getElementById('f-spese').textContent=fmtEur(totS);
+  document.getElementById('f-netto').textContent=fmtEur(netto);
+  document.getElementById('f-netto').className='metric-value mono '+(netto>=0?'up':'down');
+  document.getElementById('f-margine').textContent='margine '+marg+'%';
+  const tb=document.getElementById('spese-table');
+  const em=document.getElementById('spese-empty');
+  if(!spese.length){ tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML=spese.map(s=>`<tr><td>${s.desc}</td><td style="color:var(--text3);font-size:12px">${s.cat}</td><td class="mono">${fmtEur(s.amount)}</td><td><button class="btn btn-sm btn-danger" onclick="deleteSpesa(${s.id})">✕</button></td></tr>`).join('');
+}
+
+/* ---- Export ---- */
+function exportData(){
+  const blob=new Blob([JSON.stringify({items,orders,spese,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='reshop-dati-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+
+function renderAll(){ renderDash(); renderInv(); renderOrdini(); renderFinanze(); }
+renderAll();
+</script>
+</body>
+</html>
